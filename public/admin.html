@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kasir Laundry Owner</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#0d9488">
+<style>
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--teal:#0d9488;--teal-dark:#0f766e;--teal-soft:#ccfbf1;--bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(84px + var(--sab,0px))}
+.hdr{background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:#fff;padding:calc(16px + var(--sat,0px)) 16px 28px;border-bottom-left-radius:22px;border-bottom-right-radius:22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hdr-left h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+.hdr-left small{display:block;opacity:.92;font-size:12px;margin-top:2px}
+.hdr-badge{width:46px;height:46px;border-radius:12px;background:#fff;color:var(--teal-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;overflow:hidden;box-shadow:0 2px 8px #0002;flex-shrink:0}
+.hdr-badge img{width:100%;height:100%;object-fit:cover}
+.wrap{max-width:640px;margin:-18px auto 0;padding:0 12px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #0f172a0d;border:1px solid var(--line)}
+.summary-title{text-align:center;color:var(--muted);font-size:12px;font-weight:600}
+.summary-omzet{text-align:center;font-size:28px;font-weight:800;color:var(--teal-dark);margin:4px 0 12px}
+.summary-sub{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.summary-box{text-align:center}
+.summary-box small{display:block;color:var(--muted);font-size:11px}
+.summary-box b{font-size:14px;color:var(--ink)}
+.owner-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:#fff;border-radius:14px;border:1px solid var(--line);margin-bottom:12px;box-shadow:0 1px 6px #0f172a08}
+.owner-btn{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer;padding:0}
+.owner-icon{width:30px;height:30px;border-radius:8px;background:#fee2e2;color:#dc2626;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.grid-menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 1px 6px #0f172a08;transition:transform .12s,border-color .12s,background .12s;user-select:none}
+.tile:active{transform:scale(.97)}
+.tile.on{border-color:var(--teal);background:#f0fdfa}
+.tile-ico{width:42px;height:42px;border-radius:12px;background:var(--teal-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;font-size:20px}
+.tile span{font-size:11px;font-weight:700;color:var(--ink);text-align:center;line-height:1.2}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.sec-hdr h2{margin:0;font-size:16px}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:10px;padding:10px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:active{opacity:.88}
+.btn.sm{padding:7px 10px;font-size:12px;border-radius:8px}
+.btn.sec{background:#e2e8f0;color:var(--ink)}
+.btn.grn{background:#16a34a}
+.btn.pur{background:#7c3aed}
+.btn.red{background:#dc2626}
+.btn.blu{background:#0284c7}
+input,textarea,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0 10px;font:inherit;font-size:14px;background:#fff}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px}
+.tag{background:var(--teal-soft);color:var(--teal-dark);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.printer-box{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:12px;margin-top:8px}
+.printer-status{font-size:12px;font-weight:600;color:var(--teal-dark);margin-bottom:8px}
+pre.receipt{background:#0f172a;color:#f8fafc;padding:12px;border-radius:12px;font-size:12px;line-height:1.45;overflow-x:auto;white-space:pre-wrap;margin:8px 0 0}
+.bnav{padding-bottom:var(--sab,0px);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;z-index:20;box-shadow:0 -2px 10px #0f172a0a}
+.bnav button{background:none;border:0;padding:10px 8px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.bnav button.on{color:var(--teal-dark);background:#f0fdfa}
+.bnav button span{font-size:18px;line-height:1}
+#alert{position:fixed;top:calc(14px + var(--sat,0px));left:12px;right:12px;max-width:600px;margin:auto;background:#16a34a;color:#fff;padding:13px 14px;border-radius:12px;display:none;z-index:50;font-weight:700;box-shadow:0 6px 20px #0003}
+.ovl{position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column}
+.ovl[hidden]{display:none}
+#rcpOverlay{position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column}
+#rcpOverlay[hidden]{display:none}
+.rcp-bar{display:flex;gap:8px;align-items:center;padding:calc(10px + var(--sat,0px)) 12px 10px;background:var(--teal-dark);position:sticky;top:0}
+.rcp-bar b{flex:1;color:#fff;font-size:15px}
+#rcpOverlay pre{margin:0;padding:16px;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow:auto;flex:1}
+@media print{#btPicker{display:none!important}body>*:not(#rcpOverlay){display:none!important}#rcpOverlay{position:static!important}.rcp-bar{display:none!important}}
+</style>
+</head>
+<body><a href="/kasir.html" style="display:block;padding:10px;text-align:center">Buka kasir toko online</a>
+<div id="alert"></div>
+
+<div id="login" style="max-width:340px;margin:18vh auto 0;padding:12px" hidden><div class="card"><h2 style="margin:0 0 8px">Login Laundry</h2><input id="un" autocomplete="username" placeholder="Username (owner)" value="owner"><input id="pw" type="password" autocomplete="current-password" placeholder="Password"><button class="btn" type="button" id="loginBtn" style="width:100%" onclick="login()">Masuk</button><p style="font-size:12px;color:#64748b;margin:10px 0 0">Owner memakai password dari secret ADMIN_PASSWORD. Staf memakai akun yang dibuat owner.</p></div></div>
+<div id="appRoot" hidden>
+<header class="hdr">
+  <div class="hdr-left">
+    <h1 id="shopTitle">KASIR LAUNDRY</h1>
+    <small id="shopSub">Dashboard Owner &amp; Bluetooth POS</small>
+  </div>
+  <div class="hdr-badge" id="shopBadge">QL</div>
+</header>
+
+<div class="wrap">
+  <div class="card" id="summaryCard">
+    <div class="summary-title">Omzet Hari Ini</div>
+    <div class="summary-omzet" id="omzetToday">Rp0</div>
+    <div class="summary-sub">
+      <div class="summary-box"><small>Pengeluaran</small><b id="expToday">Rp0</b></div>
+      <div class="summary-box"><small>Profit</small><b id="profitToday">Rp0</b></div>
+    </div>
+  </div>
+
+  <div class="owner-bar">
+    <button class="owner-btn" type="button" onclick="logoutOwner()">
+      <span class="owner-icon">⎋</span>
+      <span>Keluar sebagai owner</span>
+    </button>
+    <button class="btn sm sec" type="button" onclick="refreshAll()">↻ Segarkan</button>
+  </div>
+
+  <div class="grid-menu" id="gridMenu">
+    <div class="tile on" data-sec="secOrders"><div class="tile-ico">🧺</div><span>Pesanan</span></div>
+    <div class="tile" data-sec="secMenu"><div class="tile-ico">🧼</div><span>Layanan</span></div>
+    <div class="tile" data-sec="secCustomer"><div class="tile-ico">👥</div><span>Pelanggan</span></div>
+    <div class="tile" data-sec="secReport"><div class="tile-ico">📊</div><span>Laporan</span></div>
+    <div class="tile" data-sec="secSetting"><div class="tile-ico">⚙️</div><span>Pengaturan</span></div>
+    <div class="tile" data-sec="secExpense"><div class="tile-ico">💸</div><span>Pengeluaran</span></div>
+    <div class="tile" data-sec="secQr"><div class="tile-ico">📱</div><span>QR Toko</span></div>
+    <div class="tile" data-sec="secStaff"><div class="tile-ico">🔐</div><span>Akun Staf</span></div>
+  </div>
+
+  <br>
+
+  <!-- PESANAN -->
+  <section id="secOrders" class="panel-sec">
+    <div class="sec-hdr">
+      <h2>Daftar Pesanan</h2>
+      <button class="btn sm grn" type="button" onclick="enablePush()">🔔 Notif HP</button>
+    </div>
+    <div id="ordersList">Memuat pesanan...</div>
+  </section>
+
+  <!-- LAYANAN / MENU -->
+  <section id="secMenu" class="panel-sec" hidden>
+    <div class="sec-hdr"><h2>Layanan Laundry</h2></div>
+    <div class="card">
+      <b>Tambah Layanan Baru</b>
+      <input id="sn" placeholder="Nama layanan (cth: Cuci Komplit Kiloan)">
+      <input id="sp" type="number" placeholder="Harga (Rp)">
+      <input id="su" value="kg" placeholder="Satuan (kg, pcs, bedcover)">
+      <button class="btn" type="button" onclick="addSvc()">+ Simpan Layanan</button>
+    </div>
+    <div id="svcList"></div>
+  </section>
+
+  <!-- PELANGGAN -->
+  <section id="secCustomer" class="panel-sec" hidden>
+    <div class="sec-hdr"><h2>Data Pelanggan</h2></div>
+    <div id="custList"></div>
+  </section>
+
+  <!-- LAPORAN -->
+  <section id="secReport" class="panel-sec" hidden>
+    <div class="sec-hdr"><h2>Laporan Penjualan</h2></div>
+    <div id="repBox"></div>
+  </section>
+
+  <!-- PENGATURAN -->
+  <section id="secSetting" class="panel-sec" hidden>
+    <div class="sec-hdr"><h2>Pengaturan Toko &amp; Branding</h2></div>
+    <div class="card">
+      <b>Profil &amp; Identitas Kasir Laundry</b>
+      <label style="font-size:12px;font-weight:700">Nama Kasir / Toko Laundry</label>
+      <input id="fn" placeholder="Contoh: Kasir Berkah Laundry">
+      <label style="font-size:12px;font-weight:700">Slogan / Info Terbaru</label>
+      <input id="ft" placeholder="Contoh: Bersih, Wangi, Antar Jemput Gratis">
+      <label style="font-size:12px;font-weight:700">No. WhatsApp Owner</label>
+      <input id="fp" placeholder="Contoh: 6281234567890">
+      <label style="font-size:12px;font-weight:700">Ongkir Jemput-Antar (Rp)</label>
+      <input id="fo" type="number" placeholder="0 = gratis">
+      <label style="font-size:12px;font-weight:700">Gratis Ongkir Minimal Belanja (Rp)</label>
+      <input id="ff" type="number" placeholder="0 = tidak ada minimal">
+      <label style="font-size:12px;font-weight:700">Info Toko untuk Asisten AI</label>
+      <textarea id="fi" rows="3" placeholder="Alamat, jam buka, estimasi selesai, ketentuan"></textarea>
+      <label style="font-size:12px;font-weight:700">Warna Tema</label>
+      <input id="fc" type="color" value="#0d9488">
+      <label style="font-size:12px;font-weight:700">Logo Kasir Laundry</label>
+      <input id="fl" type="file" accept="image/*">
+      <div class="row" style="justify-content:flex-start;margin:4px 0 10px">
+        <img id="pv" alt="Preview Logo" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:1px solid #cbd5e1;display:none">
+        <button class="btn sm sec" type="button" onclick="clearLogo()">Hapus Logo</button>
+      </div>
+      <button class="btn" type="button" onclick="saveShop()">Simpan Pengaturan</button>
+      <button class="btn sec" type="button" onclick="testAi()" style="margin-left:6px">🤖 Tes Gemini</button>
+    </div>
+  </section>
+
+  <!-- PENGELUARAN -->
+  <section id="secExpense" class="panel-sec" hidden>
+    <div class="sec-hdr"><h2>Catat Pengeluaran</h2></div>
+    <div class="card">
+      <b>Tambah Pengeluaran Harian</b>
+      <input id="en" placeholder="Keterangan (cth: Deterjen, Parfum, Plastik)">
+      <input id="ea" type="number" placeholder="Nominal (Rp)">
+      <button class="btn" type="button" onclick="addExpense()">+ Simpan Pengeluaran</button>
+    </div>
+    <div id="expList"></div>
+  </section>
+
+  <!-- QR TOKO -->
+  <section id="secQr" class="panel-sec" hidden>
+    <div class="sec-hdr"><h2>QR Code Menu Customer</h2></div>
+    <div class="card" style="text-align:center">
+      <p><small>Scan QR ini untuk membuka halaman pemesanan customer (terhubung ke Cloudflare Worker).</small></p>
+      <div id="qrBox" style="display:flex;justify-content:center;margin:12px 0"></div>
+      <p id="qrUrl" style="word-break:break-all;font-size:12px;color:var(--muted)"></p>
+      <div class="row" style="justify-content:center">
+        <a id="openCustomerLink" class="btn sm" href="/" target="_blank">Buka Menu Customer</a>
+        <button class="btn sm sec" type="button" onclick="copyQrLink()">Salin Link</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AKUN STAF -->
+  <section id="secStaff" class="panel-sec" hidden>
+    <div class="sec-hdr"><h2>Akun Staf</h2></div>
+    <div class="card">
+      <b>Tambah Akun Petugas</b>
+      <input id="unew" placeholder="Username (huruf kecil/angka)">
+      <input id="nnew" placeholder="Nama petugas">
+      <input id="pnew" type="password" placeholder="Password minimal 8 karakter">
+      <select id="rnew"><option value="cashier">Kasir</option><option value="admin">Admin</option></select>
+      <button class="btn" type="button" onclick="addUser()">Buat Akun</button>
+    </div>
+    <div id="usersList"></div>
+  </section>
+
+  <!-- PRINTER BLUETOOTH -->
+  <section id="secPrinter" class="panel-sec" hidden>
+    <div class="sec-hdr"><h2>Printer Bluetooth Thermal</h2></div>
+    <div class="card">
+      <div class="printer-status" id="btStatus">Status: Belum terhubung ke printer Bluetooth</div>
+      <div class="row">
+        <button class="btn blu" type="button" onclick="connectBluetooth()">🖨️ Hubungkan Bluetooth</button>
+        <button class="btn sec" type="button" onclick="printTestReceipt()">📄 Cetak Uji Struk</button>
+      </div>
+      <div class="printer-box">
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Lebar Kertas Thermal</label>
+        <select id="paperWidth" onchange="renderReceiptPreview()">
+          <option value="32">58 mm (32 karakter)</option>
+          <option value="48">80 mm (48 karakter)</option>
+        </select>
+        <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px">Pilih Pesanan untuk Dicetak</label>
+        <select id="receiptOrderSelect" onchange="renderReceiptPreview()"></select>
+        <div class="row">
+          <button class="btn grn" type="button" onclick="printSelectedOrder()">🖨️ Cetak Struk Pesanan</button>
+          <button class="btn sec" type="button" onclick="copyReceiptText()">📋 Salin Teks Struk</button>
+        </div>
+        <pre class="receipt" id="receiptPreview"></pre>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bnav">
+  <button class="on" id="navHome" type="button" onclick="switchBottom('home')">
+    <span>🏠</span>
+    Beranda
+  </button>
+  <button id="navPrinter" type="button" onclick="switchBottom('printer')">
+    <span>🖨️</span>
+    Printer
+  </button>
+</nav>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STATUS=['Baru','Dijemput','Dicuci','Disetrika','Diantar','Selesai'];
+
+let logo='', known=null, vapid='', ordersCache=[], shopCache={}, btDevice=null, btChar=null, activeSec='secOrders';
+(function(){
+  const wv=/\bwv\b/.test(navigator.userAgent)||(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  let handled=false;try{handled=!!(window.NativePrinter&&NativePrinter.insetsHandled())}catch(e){}
+  if(wv&&!handled){document.documentElement.style.setProperty('--sat','32px');document.documentElement.style.setProperty('--sab','44px')}
+})();
+let me=null, timer=null, expensesCache=[];
+
+const api=async(u,m='GET',b)=>{
+  const r=await fetch('/api/admin'+u,{
+    method:m,
+    headers:{'authorization':'Bearer '+(localStorage.token||''),'content-type':'application/json'},
+    body:b?JSON.stringify(b):undefined
+  });
+  if(r.status===401){showLogin();return {error:'unauthorized'}}
+  return r.json();
+};
+
+function todayWIB(){
+  return new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+}
+
+function getExpenses(){return expensesCache}
+async function loadExpenses(){
+  if(me&&me.role==='cashier')return;
+  const L=await api('/expenses');
+  if(Array.isArray(L)){expensesCache=L;updateSummary();if(!$('#secExpense').hidden)renderExpenses()}
+}
+
+function updateSummary(){
+  const td=todayWIB();
+  const todayOrders=ordersCache.filter(o=>{
+    const d=new Date((o.created||Date.now())+7*36e5).toISOString().slice(0,10);
+    return d===td;
+  });
+  const omzet=todayOrders.reduce((s,o)=>s+Number(o.total||0),0);
+  const exps=getExpenses().filter(e=>e.d===td);
+  const expSum=exps.reduce((s,e)=>s+Number(e.amount||0),0);
+  $('#omzetToday').textContent=rp(omzet);
+  $('#expToday').textContent=rp(expSum);
+  $('#profitToday').textContent=rp(omzet-expSum);
+}
+
+function applyRole(){
+  const hide={cashier:['secMenu','secReport','secSetting','secExpense','secStaff'],admin:['secSetting','secStaff']}[me&&me.role]||[];
+  document.querySelectorAll('#gridMenu .tile').forEach(t=>{t.style.display=hide.includes(t.dataset.sec)?'none':''});
+}
+function showLogin(){
+  localStorage.removeItem('token');
+  try{window.NativeBridge&&NativeBridge.setToken('')}catch(e){}
+  $('#appRoot').hidden=true;$('#login').hidden=false;
+}
+async function login(){
+  const btn=$('#loginBtn');btn.disabled=true;
+  try{
+    const r=await fetch('/api/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({username:$('#un').value||'owner',password:$('#pw').value})}).then(x=>x.json());
+    if(!r.token)throw Error(r.error||'Login gagal');
+    localStorage.token=r.token;me=r.user;$('#pw').value='';boot();
+  }catch(e){alert(e.message||'Login gagal')}
+  btn.disabled=false;
+}
+async function boot(){
+  try{window.NativeBridge&&NativeBridge.setToken(localStorage.token||'')}catch(e){}
+  $('#login').hidden=true;$('#appRoot').hidden=false;applyRole();
+  openSec('secOrders');
+  await refreshAll();
+  if(!timer)timer=setInterval(()=>loadOrders().catch(()=>{}),5000);
+}
+function openSec(secId){
+  activeSec=secId;
+  $('#navHome').classList.add('on');
+  $('#navPrinter').classList.remove('on');
+  document.querySelectorAll('.panel-sec').forEach(sec=>{
+    sec.hidden = (sec.id !== secId);
+  });
+  document.querySelectorAll('#gridMenu .tile').forEach(tile=>{
+    tile.classList.toggle('on', tile.dataset.sec === secId);
+  });
+  if(secId==='secReport')loadReport();
+  if(secId==='secCustomer')renderCustomers();
+  if(secId==='secExpense')renderExpenses();
+  if(secId==='secStaff')loadUsers();
+  if(secId==='secQr')renderQrBox();
+}
+
+document.querySelectorAll('#gridMenu .tile').forEach(tile=>{
+  tile.addEventListener('click',()=>openSec(tile.dataset.sec));
+});
+
+function switchBottom(mode){
+  if(mode==='printer'){
+    $('#navPrinter').classList.add('on');
+    $('#navHome').classList.remove('on');
+    document.querySelectorAll('#gridMenu .tile').forEach(t=>t.classList.remove('on'));
+    document.querySelectorAll('.panel-sec').forEach(sec=>{ sec.hidden = (sec.id !== 'secPrinter'); });
+    populateOrderSelect();
+    renderReceiptPreview();
+  }else{
+    openSec(activeSec==='secPrinter'?'secOrders':activeSec);
+  }
+}
+
+async function logoutOwner(){
+  if(!confirm('Keluar dari akun ini?'))return;
+  try{await fetch('/api/auth/logout',{method:'POST',headers:{authorization:'Bearer '+(localStorage.token||'')}})}catch(e){}
+  showLogin();location.reload();
+}
+
+function beep(){
+  try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),500)}catch(e){}
+}
+
+function applyThemeAndHeader(s){
+  const name=(s.name||'KASIR LAUNDRY').trim();
+  document.title=name;
+  $('#shopTitle').textContent=name.toUpperCase();
+  $('#shopSub').textContent=(s.tagline||'Dashboard Owner & Bluetooth POS').trim();
+  if(s.color){
+    document.documentElement.style.setProperty('--teal',s.color);
+    $('#fc').value=s.color;
+  }
+  if(s.logo){
+    logo=s.logo;
+    $('#shopBadge').innerHTML='<img src="'+s.logo+'" alt="Logo">';
+    $('#pv').src=s.logo;
+    $('#pv').style.display='block';
+  }else{
+    logo='';
+    const initials=name.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'QL';
+    $('#shopBadge').textContent=initials;
+    $('#pv').removeAttribute('src');
+    $('#pv').style.display='none';
+  }
+}
+
+function renderQrBox(){
+  const u=location.origin+'/';
+  $('#qrBox').innerHTML='';
+  if(window.QRCode)new QRCode($('#qrBox'),{text:u,width:196,height:196});
+  $('#qrUrl').textContent=u;
+  const linkEl=$('#openCustomerLink');
+  if(linkEl)linkEl.href=u;
+}
+
+function copyQrLink(){
+  const u=location.origin+'/';
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(u).then(()=>alert('Link customer disalin: '+u)).catch(()=>prompt('Salin link customer:',u));
+  }else{
+    prompt('Salin link customer:',u);
+  }
+}
+
+async function loadShop(){
+  const d=await fetch('/api/shop').then(r=>r.json());
+  vapid=d.vapid||'';
+  shopCache=d.shop||{};
+  const s=shopCache;
+  applyThemeAndHeader(s);
+  $('#fn').value=s.name||'';
+  $('#ft').value=s.tagline||'';
+  $('#fp').value=s.phone||'';
+  $('#fo').value=s.ongkir||'';
+  $('#ff').value=s.free_min||'';
+  $('#fi').value=s.info||'';
+  renderQrBox();
+}
+
+async function loadOrders(){
+  const L=await api('/orders');
+  if(!Array.isArray(L))return;
+  if(known){
+    L.filter(o=>!known.has(o.code)).forEach(o=>{
+      beep();
+      const a=$('#alert');
+      a.textContent='🔔 Pesanan baru: '+o.name+' ('+rp(o.total)+')';
+      a.style.display='block';
+      setTimeout(()=>a.style.display='none',7000);
+    });
+  }
+  known=new Set(L.map(o=>o.code));
+  ordersCache=L;
+  updateSummary();
+  populateOrderSelect();
+  renderReceiptPreview();
+  if(!$('#secCustomer').hidden)renderCustomers();
+
+  $('#ordersList').innerHTML=L.map(o=>{
+    const nx=STATUS[STATUS.indexOf(o.status)+1];
+    const ph=(o.phone||'').replace(/\D/g,'').replace(/^0/,'62');
+    return `<div class="card">
+      <div class="row" style="margin:0"><b>#${esc(o.code)}</b><span class="tag">${esc(o.status)}</span></div>
+      <p style="margin:8px 0"><b>${esc(o.name)}</b> · ${esc(o.phone)}<br><small>${esc(o.address)}</small>${o.note?'<br><i>'+esc(o.note)+'</i>':''}</p>
+      <div style="font-size:13px;color:#334155">${(o.items||[]).map(t=>t.qty+' '+t.unit+' '+esc(t.name)).join(', ')}</div>
+      <div style="margin-top:6px"><b>${rp(o.total)}</b>${o.fee?' <small>(ongkir '+rp(o.fee)+')</small>':''}</div>
+      <div class="row">
+        ${nx?`<button class="btn sm grn" type="button" onclick="setStatus('${o.code}','${nx}')">→ ${nx}</button>`:'<span class="tag">✅ Selesai</span>'}
+        <button class="btn sm blu" type="button" onclick="quickPrintOrder('${o.code}')">🖨️ Print</button>
+        <button class="btn sm pur" type="button" onclick="sendWaAi('${o.code}','${ph}')">✨ WA</button>
+        <button class="btn sm red" type="button" onclick="delOrder('${o.code}')">Hapus</button>
+      </div>
+    </div>`;
+  }).join('')||'<div class="card">Belum ada pesanan masuk.</div>';
+}
+
+function renderCustomers(){
+  const map=new Map();
+  for(const o of ordersCache){
+    const key=(o.phone||o.name||'').trim();
+    if(!key)continue;
+    const prev=map.get(key)||{name:o.name,phone:o.phone,address:o.address,count:0,spent:0};
+    prev.count+=1;
+    prev.spent+=Number(o.total||0);
+    map.set(key,prev);
+  }
+  const arr=[...map.values()];
+  $('#custList').innerHTML=arr.map(c=>`<div class="card">
+    <div class="row" style="margin:0"><b>${esc(c.name)}</b><span class="tag">${c.count}x order</span></div>
+    <p style="margin:6px 0"><small>${esc(c.phone)} · ${esc(c.address)}</small></p>
+    <b>Total: ${rp(c.spent)}</b>
+  </div>`).join('')||'<div class="card">Belum ada data pelanggan.</div>';
+}
+
+async function loadReport(){
+  const R=await api('/report');
+  if(!Array.isArray(R))return;
+  const now=Date.now()+7*36e5;
+  const day=n=>new Date(now-(n-1)*864e5).toISOString().slice(0,10);
+  const sumDays=n=>R.filter(r=>r.d>=day(n)).reduce((a,r)=>({n:a.n+Number(r.n||0),done:a.done+Number(r.done||0)}),{n:0,done:0});
+  const card=(t,x)=>`<div class="card"><small>${t}</small><br><b style="font-size:20px;color:var(--teal-dark)">${rp(x.done)}</b><br><small>${x.n} pesanan</small></div>`;
+  $('#repBox').innerHTML=card('Hari Ini (Selesai)',sumDays(1))+card('7 Hari Terakhir',sumDays(7))+card('30 Hari Terakhir',sumDays(30))+
+    `<div class="card"><b>Rekap Per Hari</b>${R.map(r=>`<div class="row"><span>${r.d}</span><span>${r.n} order</span><b>${rp(r.done)}</b></div>`).join('')||'<br><small>Belum ada data.</small>'}</div>`;
+}
+
+async function addExpense(){
+  const name=$('#en').value.trim(), amount=Number($('#ea').value||0);
+  if(!name||amount<=0)return alert('Isi keterangan dan nominal pengeluaran.');
+  const r=await api('/expenses','POST',{name,amount});
+  if(r.error)return alert(r.error);
+  $('#en').value='';$('#ea').value='';
+  await loadExpenses();
+}
+async function delExpense(id){
+  if(!confirm('Hapus pengeluaran ini?'))return;
+  await api('/expenses/'+id+'/delete','POST',{});
+  await loadExpenses();
+}
+function renderExpenses(){
+  $('#expList').innerHTML=expensesCache.map(e=>`<div class="card row" style="margin-top:0">
+    <div><b>${esc(e.name)}</b><br><small>${esc(e.d)}</small></div>
+    <div class="row" style="margin:0"><b>${rp(e.amount)}</b><button class="btn sm red" type="button" onclick="delExpense(${e.id})">✕</button></div>
+  </div>`).join('')||'<div class="card">Belum ada catatan pengeluaran.</div>';
+}
+
+const setStatus=(c,s)=>api('/order/'+c+'/status','POST',{status:s}).then(loadOrders);
+const delOrder=c=>confirm('Hapus pesanan '+c+'?')&&api('/order/'+c+'/delete','POST').then(loadOrders);
+async function sendWaAi(c,ph){
+  const w=window.open('','_blank');
+  const r=await api('/order/'+c+'/ai','POST');
+  if(w)w.location='https://wa.me/'+ph+'?text='+encodeURIComponent(r.text||'');
+}
+
+async function loadSvc(){
+  const L=await api('/services');
+  if(!Array.isArray(L))return;
+  $('#svcList').innerHTML=L.map(d=>`<div class="card row" style="margin-top:0">
+    <div><b>${esc(d.name)}</b> ${d.active?'':'<span class="tag">Nonaktif</span>'}<br><small>${rp(d.price)}/${esc(d.unit)}</small></div>
+    <div class="row" style="margin:0">
+      <button class="btn sm sec" type="button" onclick="api('/service/${d.id}','PATCH').then(loadSvc)">On/Off</button>
+      <button class="btn sm red" type="button" onclick="api('/service/${d.id}','DELETE').then(loadSvc)">Hapus</button>
+    </div>
+  </div>`).join('')||'<div class="card">Belum ada layanan.</div>';
+}
+async function addSvc(){
+  if(!$('#sn').value.trim()||!$('#sp').value)return alert('Lengkapi nama dan harga layanan.');
+  const r=await api('/service','POST',{name:$('#sn').value.trim(),price:$('#sp').value,unit:$('#su').value.trim()||'kg'});
+  if(r.error)return alert(r.error);
+  $('#sn').value='';$('#sp').value='';
+  loadSvc();
+}
+
+function clearLogo(){
+  logo='';
+  $('#fl').value='';
+  $('#pv').removeAttribute('src');
+  $('#pv').style.display='none';
+}
+
+$('#fl').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const c=document.createElement('canvas'),k=200/Math.max(im.width,im.height,200);
+      c.width=Math.max(1,Math.round(im.width*k));
+      c.height=Math.max(1,Math.round(im.height*k));
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      logo=c.toDataURL('image/png');
+      $('#pv').src=logo;
+      $('#pv').style.display='block';
+    };
+    im.src=r.result;
+  };
+  r.readAsDataURL(file);
+};
+
+async function saveShop(){
+  const payload={
+    name:($('#fn').value||'Kasir Laundry').trim(),
+    tagline:($('#ft').value||'').trim(),
+    phone:($('#fp').value||'').trim(),
+    ongkir:Number($('#fo').value||0),
+    free_min:Number($('#ff').value||0),
+    info:($('#fi').value||'').trim(),
+    color:$('#fc').value||'#0d9488',
+    logo:logo||''
+  };
+  const r=await api('/shop','POST',payload);
+  if(r.error)return alert('Gagal menyimpan pengaturan: '+r.error);
+  shopCache={...shopCache,...payload};
+  applyThemeAndHeader(shopCache);
+  renderReceiptPreview();
+  alert('Pengaturan, nama kasir, warna & logo tersimpan ke Cloudflare!');
+  await loadShop();
+}
+
+async function testAi(){
+  const r=await api('/ai-test','POST',{});
+  alert(r.ok?('Asisten AI aktif ✅\nModel: '+r.model+'\nBalasan: '+r.reply):('AI gagal ❌\n'+(r.error||'tidak diketahui')));
+}
+async function loadUsers(){
+  const L=await api('/users');
+  if(!Array.isArray(L))return;
+  $('#usersList').innerHTML=L.map(u=>`<div class="card row">
+    <div><b>${esc(u.name)}</b><br><small>${esc(u.username)} · ${u.role} · ${u.active?'Aktif':'Nonaktif'}</small></div>
+    ${u.role==='owner'?'':`<button class="btn sm ${u.active?'red':'grn'}" type="button" onclick="api('/users/${u.id}/toggle','POST',{}).then(loadUsers)">${u.active?'Nonaktifkan':'Aktifkan'}</button>`}
+  </div>`).join('');
+}
+async function addUser(){
+  const b={username:$('#unew').value,name:$('#nnew').value,password:$('#pnew').value,role:$('#rnew').value};
+  const r=await api('/users','POST',b);
+  if(r.error)return alert(r.error);
+  $('#unew').value='';$('#nnew').value='';$('#pnew').value='';
+  loadUsers();alert('Akun staf dibuat.');
+}
+
+const b64=s=>{s=(s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+async function enablePush(){
+  beep();
+  if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){
+    try{
+      const ln=window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+      if(ln&&ln.requestPermissions){const p=await ln.requestPermissions();if(p.display!=='granted')return alert('Izin notifikasi APK ditolak');}
+      alert('Notifikasi APK aktif ✅');return;
+    }catch(e){}
+  }
+  if(!vapid||vapid.startsWith('ISI_'))return alert('VAPID_PUBLIC belum diatur');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window))return alert('Gunakan Chrome/PWA untuk Web Push');
+  const reg=await navigator.serviceWorker.register('/sw.js');
+  if(await Notification.requestPermission()!=='granted')return alert('Izin notifikasi ditolak');
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(vapid)});
+  await api('/push','POST',sub);
+  alert('Notifikasi aktif ✅');
+}
+
+/* === BLUETOOTH THERMAL PRINTER (ESC/POS + Web Bluetooth) === */
+function populateOrderSelect(){
+  const sel=$('#receiptOrderSelect');
+  if(!sel)return;
+  const prev=sel.value;
+  if(!ordersCache.length){
+    sel.innerHTML='<option value="">-- Contoh Struk Uji --</option>';
+    return;
+  }
+  sel.innerHTML=ordersCache.map(o=>`<option value="${esc(o.code)}">#${esc(o.code)} - ${esc(o.name)} (${rp(o.total)})</option>`).join('');
+  if(prev && [...sel.options].some(op=>op.value===prev))sel.value=prev;
+}
+
+function formatReceiptText(order){
+  const w=Number($('#paperWidth')?.value||32);
+  const line='-'.repeat(w);
+  const shopName=(shopCache.name||'KASIR LAUNDRY').toUpperCase();
+  const phone=shopCache.phone||'';
+  const lines=[];
+  lines.push(shopName.slice(0,w));
+  if(phone)lines.push(('WA: '+phone).slice(0,w));
+  lines.push(line);
+  if(!order){
+    lines.push('STRUK UJI PRINTER');
+    lines.push('Tanggal: '+new Date().toLocaleString('id-ID'));
+    lines.push(line);
+    lines.push('1x Cuci Kiloan');
+    lines.push('Subtotal: Rp15.000');
+    lines.push('TOTAL   : Rp15.000');
+  }else{
+    lines.push('Kode  : #'+order.code);
+    lines.push('Status: '+order.status);
+    lines.push('Nama  : '+order.name);
+    lines.push('HP    : '+order.phone);
+    lines.push(line);
+    for(const it of (order.items||[])){
+      lines.push(`${it.qty}${it.unit} ${it.name}`);
+      lines.push(`  ${rp(it.price*it.qty)}`);
+    }
+    if(Number(order.fee||0)>0)lines.push('Ongkir: '+rp(order.fee));
+    lines.push(line);
+    lines.push('TOTAL : '+rp(order.total));
+  }
+  lines.push(line);
+  lines.push('Terima kasih atas kepercayaan Anda');
+  lines.push('');
+  return lines.join('\n');
+}
+
+function getSelectedOrder(){
+  const code=$('#receiptOrderSelect')?.value;
+  return ordersCache.find(o=>o.code===code)||ordersCache[0]||null;
+}
+
+function renderReceiptPreview(){
+  const pre=$('#receiptPreview');
+  if(pre)pre.textContent=formatReceiptText(getSelectedOrder());
+}
+
+function copyReceiptText(){
+  const txt=($('#rcpOverlay')&&!$('#rcpOverlay').hidden?$('#rcpText').textContent:$('#receiptPreview')?.textContent)||'';
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>alert('Teks struk disalin!')).catch(()=>prompt('Salin struk:',txt));
+  }else{
+    prompt('Salin struk:',txt);
+  }
+}
+
+function encodeEscPos(text){
+  const enc=new TextEncoder();
+  const initCmd=new Uint8Array([0x1B,0x40]);
+  const body=enc.encode(text.replace(/\r?\n/g,'\n'));
+  const feedCmd=new Uint8Array([0x0A,0x0A,0x0A]);
+  const out=new Uint8Array(initCmd.length+body.length+feedCmd.length);
+  out.set(initCmd,0);
+  out.set(body,initCmd.length);
+  out.set(feedCmd,initCmd.length+body.length);
+  return out;
+}
+
+function setPrinterStatus(t){
+  const el=$('#btStatus');if(el)el.textContent='Status: '+(localStorage.printer_name?localStorage.printer_name+' · ':'')+t;
+}
+async function connectNative(){
+  let r;
+  try{r=JSON.parse(NativePrinter.listPrinters())}catch(e){return alert('Gagal membaca Bluetooth: '+(e.message||e))}
+  if(r.error==='perm')return alert('Izinkan akses Bluetooth / Perangkat di sekitar pada pop-up yang muncul, lalu tekan Hubungkan Bluetooth lagi.');
+  if(r.error)return alert(r.error);
+  if(!r.devices||!r.devices.length)return alert('Belum ada printer yang dipasangkan.\n\n1. Nyalakan printer thermal\n2. Buka Pengaturan HP > Bluetooth, pasangkan printer (PIN biasanya 0000 atau 1234)\n3. Kembali ke aplikasi, tekan Hubungkan Bluetooth lagi.');
+  showPrinterPicker(r.devices);
+}
+function showPrinterPicker(list){
+  let o=$('#btPicker');
+  if(!o){o=document.createElement('div');o.id='btPicker';o.className='ovl';document.body.appendChild(o)}
+  o.innerHTML='<div class="rcp-bar"><button class="btn sm sec" type="button" onclick="closePicker()">← Kembali</button><b>Pilih Printer</b></div><div style="padding:12px;overflow:auto">'+
+    list.map(d=>'<button class="btn" type="button" style="width:100%;justify-content:flex-start;margin-bottom:8px" data-a="'+esc(d.address)+'" data-n="'+esc(d.name)+'">🖨️ '+esc(d.name)+'<small style="opacity:.8;margin-left:auto">'+esc(d.address)+'</small></button>').join('')+'</div>';
+  o.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>{
+    localStorage.printer_addr=b.dataset.a;localStorage.printer_name=b.dataset.n;o.hidden=true;
+    setPrinterStatus('Terpilih ✅');alert('Printer dipilih: '+b.dataset.n+'. Silakan tekan Cetak Uji Struk.');
+  });
+  o.hidden=false;
+}
+function closePicker(){const o=$('#btPicker');if(o)o.hidden=true}
+async function printNative(text){
+  const addr=localStorage.printer_addr;
+  if(!addr){alert('Pilih printer dulu dengan menekan Hubungkan Bluetooth.');return connectNative()}
+  setPrinterStatus('Mencetak...');
+  await new Promise(r=>setTimeout(r,60));
+  let r;
+  try{
+    const bytes=encodeEscPos(text);let bin='';for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+    r=JSON.parse(NativePrinter.printBase64(addr,btoa(bin)));
+  }catch(e){r={error:String(e.message||e)}}
+  if(r.ok){setPrinterStatus('Struk terkirim ✅');return}
+  if(r.error==='perm'){setPrinterStatus('Izin Bluetooth dibutuhkan');return alert('Izinkan akses Bluetooth, lalu coba cetak lagi.')}
+  setPrinterStatus('Gagal mencetak');
+  if(confirm('Gagal mencetak: '+r.error+'\n\nPastikan printer menyala, dekat HP, dan sudah dipasangkan di Pengaturan Bluetooth HP.\n\nTampilkan struk untuk disalin/dicetak biasa?'))showReceipt(text);
+}
+async function connectBluetooth(){
+  if(window.NativePrinter)return connectNative();
+  try{
+    if(!navigator.bluetooth){
+      return alert(/\bwv\b/.test(navigator.userAgent)?'Aplikasi APK ini belum versi terbaru. Install APK terbaru dari GitHub Releases agar printer Bluetooth bisa dicari. Sementara gunakan Salin Struk.':'Web Bluetooth tidak tersedia di browser ini. Gunakan Chrome Android (printer jenis BLE) atau APK terbaru, atau fitur Salin Struk.');
+    }
+    $('#btStatus').textContent='Status: Mencari perangkat Bluetooth...';
+    const device=await navigator.bluetooth.requestDevice({
+      acceptAllDevices:true,
+      optionalServices:[
+        '000018f0-0000-1000-8000-00805f9b34fb',
+        '0000ff00-0000-1000-8000-00805f9b34fb',
+        'e7810a71-73ae-499d-8c15-faa9aef0c3f2'
+      ]
+    });
+    btDevice=device;
+    const server=await device.gatt.connect();
+    const services=await server.getPrimaryServices();
+    let writable=null;
+    for(const svc of services){
+      const chars=await svc.getCharacteristics();
+      for(const ch of chars){
+        if(ch.properties.write||ch.properties.writeWithoutResponse){
+          writable=ch;break;
+        }
+      }
+      if(writable)break;
+    }
+    if(!writable){
+      $('#btStatus').textContent='Status: Terhubung ('+(device.name||'Printer')+') - mode salin/cetak';
+      return alert('Perangkat terhubung, namun karakteristik write standar tidak ditemukan. Gunakan tombol Cetak Uji / Salin Struk.');
+    }
+    btChar=writable;
+    $('#btStatus').textContent='Status: Terhubung ke '+(device.name||'Printer Bluetooth')+' ✅';
+    alert('Printer Bluetooth terhubung: '+(device.name||'Printer'));
+  }catch(e){
+    $('#btStatus').textContent='Status: Gagal/dibatalkan ('+(e.message||e)+')';
+  }
+}
+
+async function sendRawToPrinter(text){
+  if(window.NativePrinter)return printNative(text);
+  if(btChar){
+    const data=encodeEscPos(text);
+    const chunkSize=180;
+    for(let i=0;i<data.length;i+=chunkSize){
+      const slice=data.slice(i,i+chunkSize);
+      if(btChar.properties.writeWithoutResponse){
+        await btChar.writeValueWithoutResponse(slice);
+      }else{
+        await btChar.writeValue(slice);
+      }
+    }
+    alert('Struk dikirim ke printer Bluetooth ✅');
+  }else{
+    showReceipt(text);
+  }
+}
+
+function showReceipt(text){
+  let o=$('#rcpOverlay');
+  if(!o){
+    o=document.createElement('div');o.id='rcpOverlay';
+    o.innerHTML='<div class="rcp-bar"><button class="btn sm sec" type="button" onclick="closeReceipt()">← Kembali</button><b>Struk</b><button class="btn sm" type="button" style="background:#fff;color:#0f766e" onclick="window.print()">🖨️ Cetak</button><button class="btn sm sec" type="button" onclick="copyReceiptText()">📋 Salin</button></div><pre id="rcpText"></pre>';
+    document.body.appendChild(o);
+  }
+  $('#rcpText').textContent=text;
+  o.hidden=false;
+  try{history.pushState({rcp:1},'')}catch(e){}
+}
+function closeReceipt(){
+  const o=$('#rcpOverlay');if(o)o.hidden=true;
+  if(history.state&&history.state.rcp){try{history.back()}catch(e){}}
+}
+window.addEventListener('popstate',()=>{const o=$('#rcpOverlay');if(o)o.hidden=true});
+function printTestReceipt(){
+  sendRawToPrinter(formatReceiptText(null));
+}
+
+function printSelectedOrder(){
+  sendRawToPrinter(formatReceiptText(getSelectedOrder()));
+}
+
+function quickPrintOrder(code){
+  const o=ordersCache.find(x=>x.code===code)||null;
+  sendRawToPrinter(formatReceiptText(o));
+}
+
+async function refreshAll(){
+  await loadShop();
+  await loadOrders();
+  await loadSvc();
+  await loadExpenses();
+}
+
+if(localStorage.printer_name)setPrinterStatus('tersimpan');
+(async()=>{
+  try{
+    const r=await fetch('/api/auth/me',{headers:{authorization:'Bearer '+(localStorage.token||'')}});
+    if(!r.ok)throw 0;
+    me=(await r.json()).user;boot();
+  }catch(e){showLogin()}
+})();
+</script>
+</body>
+</html>

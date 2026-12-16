@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/toko.css"><title>Toko</title>
+<header><span id="lg"></span><b id="nm"></b><input id="cari" placeholder="Cari produk"><a href="/laundry.html">Laundry</a><a href="#bayar" id="jml">Keranjang (0)</a></header>
+<main><div class="hero"><div class="slide" id="ban"></div><div id="side"></div></div>
+<section><h3>Kategori</h3><div class="cats" id="cats"></div></section>
+<section><h3>Produk</h3><div class="grid" id="list"></div></section>
+<section id="bayar"><h3>Keranjang</h3><div id="cart"></div>
+<div class="row"><input id="n" placeholder="Nama"><input id="t" placeholder="No. WhatsApp" type="tel"><input id="a" placeholder="Alamat lengkap"></div>
+<div class="row"><select id="kur"></select><span id="ki"></span><select id="pay"></select><span id="pi"></span></div>
+<b id="tot"></b> <button id="go">Buat pesanan</button></section>
+<section><h3>Lacak pesanan</h3><input id="kd" placeholder="Kode pesanan"> <button id="lc">Lacak</button> <span id="st"></span></section></main>
+<script src="/common.js"></script><script>
+if(new URLSearchParams(location.search).has('kode'))location.replace('/laundry.html'+location.search);
+let C,P=[],cart={},kat='';
+async function load(){const d=await api('toko');C=d.cfg;P=d.products;theme(C);
+$('#ban').innerHTML=C.banners.map(b=>img(b.img)).join('');$('#side').innerHTML=img(C.side);
+for(const[id,k]of[['#kur','ships'],['#pay','pays']])$(id).innerHTML=C[k].map(x=>`<option value="${esc(x.n)}">${esc(x.n)}${x.fee?' '+rp(x.fee):''}</option>`).join('');draw()}
+function draw(){$('#cats').innerHTML=[{n:''},...C.cats].map((c,i)=>`<button class="${kat===c.n?'on':''}" data-k="${i}">${img(c.img)}${esc(c.n||'Semua')}</button>`).join('');
+const f=$('#cari').value.toLowerCase();
+$('#list').innerHTML=P.filter(p=>(!kat||p.cat===kat)&&p.name.toLowerCase().includes(f)).map(p=>card(p,p.stock?`<button data-add="${p.id}">Tambah</button>`:'<small>Habis</small>')).join('')||'Belum ada produk.';sum()}
+function sum(){let t=0,n=0;$('#cart').innerHTML=P.filter(p=>cart[p.id]).map(p=>{t+=p.price*cart[p.id];n+=cart[p.id];return`<div class="row">${esc(p.name)} x${cart[p.id]} = ${rp(p.price*cart[p.id])} <button data-min="${p.id}">Kurangi</button></div>`}).join('')||'<p>Keranjang masih kosong.</p>';
+const k=C.ships.find(x=>x.n===$('#kur').value),b=C.pays.find(x=>x.n===$('#pay').value);
+$('#ki').innerHTML=img(k?.img,'logo');$('#pi').innerHTML=img(b?.img,'logo')+' '+esc(b?.info);$('#tot').textContent='Total '+rp(t+(n?+k?.fee||0:0));$('#jml').textContent=`Keranjang (${n})`}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const{add,min,k}=b.dataset;
+if(add&&(cart[add]||0)<P.find(p=>p.id==add).stock)cart[add]=(cart[add]||0)+1;if(min)cart[min]--;if(k)kat=[{n:''},...C.cats][k].n;if(add||min||k)draw()};
+$('#cari').oninput=draw;$('#kur').onchange=$('#pay').onchange=sum;
+$('#go').onclick=async()=>{const r=await api('toko/order',{name:$('#n').value,phone:$('#t').value,address:$('#a').value,courier:$('#kur').value,pay:$('#pay').value,items:Object.entries(cart).map(([id,qty])=>({id,qty}))});
+if(r.error)return alert(r.error);alert(`Pesanan ${r.code} terkirim. Total ${rp(r.total)}`);$('#kd').value=r.code;cart={};load()};
+$('#lc').onclick=async()=>{const r=await api('toko/order/'+($('#kd').value.trim()||'x'));$('#st').textContent=r.error||`${r.status}, ${rp(r.total)}`};
+load();
+</script></html>

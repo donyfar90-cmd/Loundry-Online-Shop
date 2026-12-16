@@ -1,0 +1,23 @@
+name = "qr-loundry"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+keep_vars = true
+
+[observability]
+enabled = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qr-loundry"
+database_id = "40cfd5e3-3ed4-4585-a3ca-b14263e35fc7"
+migrations_dir = "migrations"
+
+# SEMENTARA: masuk tanpa login. Ubah ke "false" atau hapus baris ini untuk mengaktifkan login lagi.
+[vars]
+BYPASS_LOGIN = "false"
