@@ -119,7 +119,7 @@ export default {
         if (!env.DB) return J({ error: 'Database D1 belum terhubung (binding bernama DB)' }, 500);
         await ensureSchema(env);
       }
-      if (p.startsWith('/api/toko')) return await toko(req, env, p, m, { J, currentUser, limited });
+      if (p.startsWith('/api/toko')) return await toko(req, env, p, m, { J, currentUser, limited, gemini });
       if (p === '/api/health') return J({ ok: true, time: Date.now() });
       if (p === '/api/shop') return J({ ...(await shopData(env)), vapid: validVapid(env.VAPID_PUBLIC) });
 

@@ -5,7 +5,7 @@ const T = [
 ];
 const DEF = { name: 'Loundry & online Shope', color: '#ee5a1f', logo: '', side: '', banners: [], cats: ['Sembako', 'Jajanan', 'Mainan', 'Lainnya'].map(n => ({ n })), pays: [{ n: 'Bayar di tempat (COD)' }, { n: 'QRIS', info: 'Scan lalu kirim bukti bayar' }], ships: [{ n: 'Antar toko', fee: 5000 }, { n: 'Ambil di toko', fee: 0 }] };
 let ready;
-export async function toko(req, env, p, m, { J, currentUser, limited }) {
+export async function toko(req, env, p, m, { J, currentUser, limited, gemini }) {
   const D = env.DB, q = (s, ...a) => D.prepare(s).bind(...a);
   if (!ready) { await D.batch(T.map(s => q(s))); ready = true; }
   const cfg = async () => ({ ...DEF, ...JSON.parse((await q("select v from settings where k='toko'").first())?.v || '{}') });
@@ -43,6 +43,17 @@ export async function toko(req, env, p, m, { J, currentUser, limited }) {
   if (p === '/api/toko/order' && m === 'POST') {
     if (await limited(env, req, 'toko', 10, 600000)) return J({ error: 'Terlalu banyak pesanan, coba lagi nanti' }, 429);
     return sell(await req.json(), false);
+  }
+
+  if (p === '/api/toko/chat' && m === 'POST') {
+    if (await limited(env, req, 'chat', 20, 60000)) return J({ reply: 'Coba sebentar lagi ya.' });
+    const msg = String((await req.json()).message || '').trim();
+    if (!msg || msg.length > 500) return J({ reply: 'Pesan kosong atau terlalu panjang.' });
+    const c = await cfg(), list = await rows('select name,cat,price,stock from shop_products where active=1 limit 300');
+    return J({ reply: await gemini(env, `Kamu asisten ramah toko "${c.name}". Jawab singkat dalam Bahasa Indonesia hanya dari data ini, jangan mengarang. Jika tidak tahu, sarankan menghubungi toko.
+Produk (nama|kategori|harga Rp|stok): ${list.map(x => [x.name, x.cat, x.price, x.stock].join('|')).join('; ') || '-'}
+Pembayaran: ${c.pays.map(x => x.n + (x.info ? ' (' + x.info + ')' : '')).join(', ')}
+Pengiriman: ${c.ships.map(x => x.n + ' Rp' + (+x.fee || 0)).join(', ')}`, msg) });
   }
 
   const u = await currentUser(req, env);

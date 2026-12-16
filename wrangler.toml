@@ -20,4 +20,4 @@ migrations_dir = "migrations"
 
 # SEMENTARA: masuk tanpa login. Ubah ke "false" atau hapus baris ini untuk mengaktifkan login lagi.
 [vars]
-BYPASS_LOGIN = "false"
+BYPASS_LOGIN = "true"

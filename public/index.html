@@ -27,4 +27,13 @@ $('#go').onclick=async()=>{const r=await api('toko/order',{name:$('#n').value,ph
 if(r.error)return alert(r.error);alert(`Pesanan ${r.code} terkirim. Total ${rp(r.total)}`);$('#kd').value=r.code;cart={};load()};
 $('#lc').onclick=async()=>{const r=await api('toko/order/'+($('#kd').value.trim()||'x'));$('#st').textContent=r.error||`${r.status}, ${rp(r.total)}`};
 load();
-</script></html>
+</script>
+<button id="ai" style="position:fixed;right:14px;bottom:14px">Tanya AI</button>
+<dialog id="dlg" style="width:min(420px,92vw);border:0;border-radius:12px"><div id="msgs" style="max-height:50vh;overflow:auto;white-space:pre-wrap"><p>Halo! Mau cari produk apa?</p></div><div class="row"><input id="cm" placeholder="Ketik pertanyaan"><button id="cs">Kirim</button><button id="cx">Tutup</button></div></dialog>
+<script>
+const say=t=>{const e=document.createElement('p');e.textContent=t;$('#msgs').append(e);e.scrollIntoView();return e};
+$('#ai').onclick=()=>$('#dlg').showModal();$('#cx').onclick=()=>$('#dlg').close();
+$('#cs').onclick=async()=>{const t=$('#cm').value.trim();if(!t)return;$('#cm').value='';say('Anda: '+t);const w=say('...');w.textContent=(await api('toko/chat',{message:t})).reply};
+$('#cm').onkeydown=e=>e.key==='Enter'&&$('#cs').click();
+</script>
+</html>
